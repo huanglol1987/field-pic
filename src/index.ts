@@ -1,10 +1,12 @@
 import {
     basekit,
     FieldType,
+    field,
     FieldComponent,
     FieldCode,
     AuthorizationType
 } from '@lark-opdev/block-basekit-server-api';
+const { t } = field;
 
 // 配置域名白名单
 basekit.addDomainList([
@@ -17,6 +19,56 @@ basekit.addDomainList([
 ]);
 
 basekit.addField({
+    // 定义捷径的i18n语言资源
+    i18n: {
+        messages: {
+            'zh-CN': {
+                'image_1': '人民币金额',
+                'image_2': '美元金额',
+                'image_3': '汇率',
+                'image_4': '汇率',
+                'prompt': '提示词',
+                'prompt_p': '例如：将这几张图片融合为一张场景图',
+                'aspect_ratio': '画像比例',
+                'aspect_ratio_p': '选择图片比例',
+                'image_size': '画像尺寸',
+                'image_size_p': '选择图片尺寸',
+                'quota_exhausted_msg': '没有可用的额度',
+                'image_empty_msg': '请至少设置一张图片（图片 1 为必填项）',
+                'get_pic_error_msg': '获取图片失败',
+            },
+            'en-US': {
+                'image_1': 'RMB Amount',
+                'image_2': 'USD Amount',
+                'image_3': 'Exchange Rate',
+                'image_4': 'Exchange Rate',
+                'prompt': 'Prompt',
+                'prompt_p': 'For example: Merge these images into one scene image',
+                'aspect_ratio': 'Image ratio',
+                'aspect_ratio_p': 'Select image ratio',
+                'image_size': 'Image size',
+                'image_size_p': 'Select image size',
+                'quota_exhausted_msg': 'No available quota',
+                'image_empty_msg': 'Please set at least one image (Image 1 is required)',
+                'get_pic_error_msg': 'Failed to retrieve image',
+            },
+            'ja-JP': {
+                'image_1': '人民元金額',
+                'image_2': '米ドル金額',
+                'image_3': '為替レート',
+                'image_4': '為替レート',
+                'prompt': 'プロンプト',
+                'prompt_p': '例：これらの画像を一枚のシーン画像に融合させる',
+                'aspect_ratio': '画像の比率',
+                'aspect_ratio_p': '画像の比率を選択する',
+                'image_size': '画像サイズ',
+                'image_size_p': '画像サイズを選択',
+                'quota_exhausted_msg': '利用可能な額がありません',
+                'image_empty_msg': '少なくとも1 枚の画像を設定してください（画像 1は必須です）',
+                'get_pic_error_msg': '画像の取得に失敗しました',
+            },
+        }
+    },
     options: {
         disableAutoUpdate: false,
     },
@@ -26,7 +78,7 @@ basekit.addField({
         // --- 修改开始：拆分为4个独立的图片输入框 ---
         {
             key: 'image_1',
-            label: '图片 1 (主图)',
+            label: t('image_1'),
             component: FieldComponent.FieldSelect,
             props: {
                 supportType: [FieldType.Attachment],
@@ -37,7 +89,7 @@ basekit.addField({
         },
         {
             key: 'image_2',
-            label: '图片 2 (选填)',
+            label: t('image_2'),
             component: FieldComponent.FieldSelect,
             props: {
                 supportType: [FieldType.Attachment],
@@ -48,7 +100,7 @@ basekit.addField({
         },
         {
             key: 'image_3',
-            label: '图片 3 (选填)',
+            label: t('image_3'),
             component: FieldComponent.FieldSelect,
             props: {
                 supportType: [FieldType.Attachment],
@@ -59,7 +111,7 @@ basekit.addField({
         },
         {
             key: 'image_4',
-            label: '图片 4 (选填)',
+            label: t('image_4'),
             component: FieldComponent.FieldSelect,
             props: {
                 supportType: [FieldType.Attachment],
@@ -71,10 +123,10 @@ basekit.addField({
         // --- 修改结束 ---
         {
             key: 'prompt',
-            label: '提示词',
+            label: t('prompt'),
             component: FieldComponent.Input,
             props: {
-                placeholder: '例如：将这几张图片融合为一张场景图',
+                placeholder: t('prompt_p'),
             },
             validator: {
                 required: true,
@@ -82,7 +134,7 @@ basekit.addField({
         },
         {
             key: 'aspect_ratio',
-            label: '图片比例',
+            label: t('aspect_ratio'),
             component: FieldComponent.SingleSelect,
             props: {
                 options: [{
@@ -114,7 +166,7 @@ basekit.addField({
                         value: '9:16'
                     }
                 ],
-                placeholder: '选择图片比例',
+                placeholder: t('aspect_ratio_p'),
             },
             validator: {
                 required: true,
@@ -122,7 +174,7 @@ basekit.addField({
         },
         {
             key: 'image_size',
-            label: '图片尺寸',
+            label: t('image_size'),
             component: FieldComponent.SingleSelect,
             props: {
                 options: [{
@@ -134,7 +186,7 @@ basekit.addField({
                         value: '1K'
                     }
                 ],
-                placeholder: '选择图片尺寸',
+                placeholder: t('image_size_p'),
             },
             validator: {
                 required: true,
@@ -171,7 +223,7 @@ basekit.addField({
         if (isNeedPayPack && !hasQuota) {
             return {
                 code: FieldCode.QuotaExhausted,
-                msg: '没有可用的额度'
+                msg: t('quota_exhausted_msg')
             };
         }
 
@@ -193,7 +245,7 @@ basekit.addField({
             if (targetImages.length === 0) {
                 return {
                     code: FieldCode.ConfigError,
-                    msg: '请至少设置一张图片（图片 1 为必填项）'
+                    msg: t('image_empty_msg')
                 };
             }
 
@@ -202,7 +254,7 @@ basekit.addField({
                 // 下载图片
                 const imageResponse = await fetch(img.tmp_url);
                 if (!imageResponse.ok) {
-                    throw new Error(`获取图片失败 (${img.name}): ${imageResponse.status}`);
+                    throw new Error(`${t('get_pic_error_msg')} (${img.name}): ${imageResponse.status}`);
                 }
 
                 // 转 Base64
